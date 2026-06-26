@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # O Banco de Dados único PostgreSQL para todo o grupo usar
+  banco-dados:
+    image: postgres:15
+    container_name: clinica_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: clinica_medica
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # O teu API Gateway
+  api-gateway:
+    build: .
+    container_name: clinica_gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - banco-dados
+
+  # Espaço reservado para o serviço do Geovani (Admin)
+  microsservico-admin:
+    image: alpine
+    container_name: clinica_admin
+    ports:
+      - "8081:8081"
+    depends_on:
+      - banco-dados
+
+  # Espaço reservado para o serviço do João Gabriel (Agendamento)
+  microsservico-agendamento:
+    image: alpine
+    container_name: clinica_agendamento
+    ports:
+      - "8082:8082"
+    depends_on:
+      - banco-dados
+
+  # Espaço reservado para o serviço do Lucas Silveira (Atendimento)
+  microsservico-atendimento:
+    image: alpine
+    container_name: clinica_atendimento
+    ports:
+      - "8083:8083"
+    depends_on:
+      - banco-dados
+
+volumes:
+  postgres_data:
